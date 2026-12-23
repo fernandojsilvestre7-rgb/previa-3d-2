@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="format-detection" content="telephone=no"><meta name="color-scheme" content="light">
+<title>CONSOLE DE VANTE</title>
+<meta property="og:title" content="CONSOLE DE VANTE"><meta property="og:description" content="Modelo 3D. Abre no celular e no computador."><meta property="og:type" content="website">
+<style>
+:root{--papel:#eef1f2;--tinta:#1d2a33;--cinza:#5b6872;--risco:#b9c3ca;--din:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;background:var(--papel);color:var(--tinta);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{width:100%;max-width:420px;margin:0 auto;padding:24px}
+h1{margin:0 0 6px;font:600 26px/1.2 var(--din)}p{margin:0;color:var(--cinza)}p.erro{color:#a3231f}
+form{margin-top:20px}form[hidden]{display:none}label{display:block;margin-bottom:6px;font:600 15px/1.3 var(--din)}
+input{width:100%;height:48px;padding:0 12px;border:1px solid var(--risco);border-radius:3px;background:#fff;color:inherit;font:18px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.03em}
+button{width:100%;min-height:48px;margin-top:12px;border:0;border-radius:3px;background:var(--tinta);color:#fff;font:600 17px/1 var(--din)}
+input:focus-visible,button:focus-visible{outline:3px solid #ff9f1f;outline-offset:2px}
+</style></head><body><main><h1>CONSOLE DE VANTE</h1><p id="diz" role="status">Abrindo o modelo</p>
+<form id="f" hidden><label for="c">Código que veio junto com o link</label><input id="c" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"><button>Abrir</button></form></main>
+<script>(function(){
+/* descompacta sem ajuda do navegador: iPhone com iOS anterior ao 16.4 não tem DecompressionStream */
+function infla(u){let p=2,b=0,n=0,o=0,S=new Uint8Array(u.length*5);const g=k=>{while(n<k){b|=u[p++]<<n;n+=8}const v=b&(1<<k)-1;b>>>=k;n-=k;return v},poe=x=>{if(o===S.length){const T=new Uint8Array(o*2);T.set(S);S=T}S[o++]=x};
+ const tab=L=>{const c=new Uint16Array(16),f=new Uint16Array(17),s=new Uint16Array(L.length);for(const l of L)c[l]++;c[0]=0;for(let i=1;i<16;i++)f[i+1]=f[i]+c[i];L.forEach((l,i)=>{if(l)s[f[l]++]=i});return{c,s}},le1=h=>{let c=0,f=0,i=0;for(let l=1;l<16;l++){c|=g(1);const k=h.c[l];if(c-k<f)return h.s[i+c-f];i+=k;f=f+k<<1;c<<=1}throw Error('dados com defeito')};
+ const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LX=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DX=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+ for(let fim=0;!fim;){fim=g(1);const t=g(2);if(!t){b=n=0;const k=u[p]|u[p+1]<<8;p+=4;for(let i=0;i<k;i++)poe(u[p++]);continue}let A,D;
+  if(t===1){A=tab([...Array(288)].map((_,i)=>i<144?8:i<256?9:i<280?7:8));D=tab(Array(30).fill(5))}else{const a=g(5)+257,d=g(5)+1,c=g(4)+4,C=Array(19).fill(0);for(let i=0;i<c;i++)C[[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15][i]]=g(3);const h=tab(C),L=[];while(L.length<a+d){const s=le1(h);if(s<16)L.push(s);else{const v=s===16?L[L.length-1]:0;for(let r=s===16?3+g(2):s===17?3+g(3):11+g(7);r--;)L.push(v)}}A=tab(L.slice(0,a));D=tab(L.slice(a))}
+  for(;;){const s=le1(A);if(s<256)poe(s);else if(s===256)break;else{const k=LB[s-257]+g(LX[s-257]),q=le1(D),e=DB[q]+g(DX[q]);for(let i=0;i<k;i++)poe(S[o-e])}}}
+ return S.slice(0,o)}
+var $=function(i){return document.getElementById(i)},dados=null,versao='',limpa=function(s){return s.toLowerCase().replace(/[^a-z0-9]/g,'')};
+function diz(t,erro){$('diz').textContent=t;$('diz').className=erro?'erro':''}
+function pede(t,erro){diz(t,erro);$('f').hidden=false}
+/* o aparelho guarda cópia das páginas por 10 minutos. Por isso pergunta primeiro qual é a versão de agora, sem usar cópia guardada, e só então baixa o modelo:
+   mesmo que esta tela seja uma cópia antiga, o modelo que abre é o último. Sem internet, abre o que estiver guardado */
+function atual(){return Promise.race([fetch('versao.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}),new Promise(function(f){setTimeout(function(){f('')},6000)})]).then(function(t){t=t.trim();return/^[0-9a-f]{10}$/.test(t)?t:''},function(){return''})}
+async function baixa(){if(dados)return dados;var v=await atual()||'a0a9f68021',d;
+ for(var i=0;i<2;i++){var r=await(i?fetch('dados.bin?'+Date.now(),{cache:'no-store'}):fetch('dados.bin?v='+v));if(!r.ok)throw Error('rede');d=new Uint8Array(await r.arrayBuffer());
+  versao=Array.prototype.map.call(new Uint8Array(await crypto.subtle.digest('SHA-256',d)).subarray(0,5),function(x){return(x+256).toString(16).slice(1)}).join('');if(versao===v)break}
+ return dados=d}
+/* vai junto com a página aberta: quem volta para ela depois de sair uma versão nova já encontra a nova; quem está usando recebe um aviso e escolhe a hora */
+function vigia(v){var barra=null,lendo=0;
+ function confere(volta){if(document.visibilityState==='hidden'||Date.now()-lendo<8000)return;lendo=Date.now();
+  fetch('versao.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){lendo=0;t=t.trim();if(!/^[0-9a-f]{10}$/.test(t)||t===v)return;
+   var ja='';try{ja=sessionStorage.getItem('versao')}catch(e){}if(volta&&ja!==t){try{sessionStorage.setItem('versao',t)}catch(e){}location.reload()}else avisa()}).catch(function(){lendo=0})}
+ function avisa(){if(barra)return;var b=function(t,c,f){var x=document.createElement('button');x.textContent=t;x.style.cssText='flex:none;min-height:40px;margin:0;padding:6px 14px;border:0;border-radius:3px;font:600 15px/1 Bahnschrift,"DIN Alternate","Segoe UI",sans-serif;'+c;x.onclick=f;barra.appendChild(x)};
+  barra=document.createElement('div');barra.id='nova';barra.setAttribute('role','status');barra.style.cssText='position:fixed;z-index:99;top:8px;left:8px;right:8px;max-width:430px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:3px;background:#1d2a33;color:#fff;font:600 15px/1.25 Bahnschrift,"DIN Alternate","Segoe UI",sans-serif';
+  var t=document.createElement('span');t.textContent='Saiu uma versão nova';t.style.flex='1';barra.appendChild(t);
+  b('Depois','background:none;color:#fff',function(){barra.style.display='none'});b('Atualizar','background:#fff;color:#1d2a33',function(){location.reload()});document.body.appendChild(barra)}
+ document.addEventListener('visibilitychange',function(){confere(true)});addEventListener('pageshow',function(e){if(e.persisted)confere(true)});setInterval(function(){confere(false)},60000)}
+async function abre(cod){
+ $('f').hidden=true;diz('Abrindo o modelo');
+ if(!(window.crypto&&crypto.subtle)){diz('Este navegador não abre a página. Abra o link no Safari ou no Chrome.',true);return}
+ var d;try{d=await baixa()}catch(e){pede('Não consegui baixar o modelo. Confira a internet e toque em Abrir.',true);$('c').value=cod;return}
+ var z;try{var k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(cod),'PBKDF2',false,['deriveKey']),
+  k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:600000},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+  z=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28)))}catch(e){pede('Este código não abre a página. Confira as letras e os números.',true);$('c').focus();return}
+ var b=typeof DecompressionStream==='function'?new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()):infla(z),h=new TextDecoder().decode(b);
+ history.replaceState(null,'','#'+cod.replace(/(.{4})(?=.)/g,'$1-'));document.open();document.write(h);document.write('<script>('+vigia+')("'+versao+'")<\/script>');document.close()}
+function comeca(){var s='';try{s=limpa(decodeURIComponent(location.hash.slice(1)))}catch(e){}if(s)abre(s);else pede('Para ver o modelo, escreva o código.')}
+$('f').onsubmit=function(e){e.preventDefault();var s=limpa($('c').value);if(s)abre(s);else pede('Escreva o código que veio junto com o link.',true)};
+addEventListener('hashchange',comeca);comeca()
+})()</script></body></html>
