@@ -31,7 +31,7 @@ function pede(t,erro){diz(t,erro);$('f').hidden=false}
 /* o aparelho guarda cópia das páginas por 10 minutos. Por isso pergunta primeiro qual é a versão de agora, sem usar cópia guardada, e só então baixa o modelo:
    mesmo que esta tela seja uma cópia antiga, o modelo que abre é o último. Sem internet, abre o que estiver guardado */
 function atual(){return Promise.race([fetch('versao.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}),new Promise(function(f){setTimeout(function(){f('')},6000)})]).then(function(t){t=t.trim();return/^[0-9a-f]{10}$/.test(t)?t:''},function(){return''})}
-async function baixa(){if(dados)return dados;var v=await atual()||'7cfe2c9379',d;
+async function baixa(){if(dados)return dados;var v=await atual()||'1135d52345',d;
  for(var i=0;i<2;i++){var r=await(i?fetch('dados.bin?'+Date.now(),{cache:'no-store'}):fetch('dados.bin?v='+v));if(!r.ok)throw Error('rede');d=new Uint8Array(await r.arrayBuffer());
   versao=Array.prototype.map.call(new Uint8Array(await crypto.subtle.digest('SHA-256',d)).subarray(0,5),function(x){return(x+256).toString(16).slice(1)}).join('');if(versao===v)break}
  return dados=d}
