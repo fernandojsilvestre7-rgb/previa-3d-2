@@ -25,13 +25,15 @@ function infla(u){let p=2,b=0,n=0,o=0,S=new Uint8Array(u.length*5);const g=k=>{w
   if(t===1){A=tab([...Array(288)].map((_,i)=>i<144?8:i<256?9:i<280?7:8));D=tab(Array(30).fill(5))}else{const a=g(5)+257,d=g(5)+1,c=g(4)+4,C=Array(19).fill(0);for(let i=0;i<c;i++)C[[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15][i]]=g(3);const h=tab(C),L=[];while(L.length<a+d){const s=le1(h);if(s<16)L.push(s);else{const v=s===16?L[L.length-1]:0;for(let r=s===16?3+g(2):s===17?3+g(3):11+g(7);r--;)L.push(v)}}A=tab(L.slice(0,a));D=tab(L.slice(a))}
   for(;;){const s=le1(A);if(s<256)poe(s);else if(s===256)break;else{const k=LB[s-257]+g(LX[s-257]),q=le1(D),e=DB[q]+g(DX[q]);for(let i=0;i<k;i++)poe(S[o-e])}}}
  return S.slice(0,o)}
-var $=function(i){return document.getElementById(i)},dados=null,versao='',limpa=function(s){return s.toLowerCase().replace(/[^a-z0-9]/g,'')};
+var $=function(i){return document.getElementById(i)},dados=null,versao='',limpa=function(s){return s.slice(s.lastIndexOf('#')+1).toLowerCase().replace(/[^a-z0-9]/g,'')};
+/* o aparelho que já abriu o link inteiro lembra o código: dali em diante o link sem ele também abre */
+var chave='codigo '+location.pathname;function guardado(){try{return localStorage.getItem(chave)||''}catch(e){return''}}function guarda(c){try{if(c)localStorage.setItem(chave,c);else localStorage.removeItem(chave)}catch(e){}}
 function diz(t,erro){$('diz').textContent=t;$('diz').className=erro?'erro':''}
 function pede(t,erro){diz(t,erro);$('f').hidden=false}
 /* o aparelho guarda cópia das páginas por 10 minutos. Por isso pergunta primeiro qual é a versão de agora, sem usar cópia guardada, e só então baixa o modelo:
    mesmo que esta tela seja uma cópia antiga, o modelo que abre é o último. Sem internet, abre o que estiver guardado */
 function atual(){return Promise.race([fetch('versao.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}),new Promise(function(f){setTimeout(function(){f('')},6000)})]).then(function(t){t=t.trim();return/^[0-9a-f]{10}$/.test(t)?t:''},function(){return''})}
-async function baixa(){if(dados)return dados;var v=await atual()||'5c4b0a2421',d;
+async function baixa(){if(dados)return dados;var v=await atual()||'8acdbfbc3f',d;
  for(var i=0;i<2;i++){var r=await(i?fetch('dados.bin?'+Date.now(),{cache:'no-store'}):fetch('dados.bin?v='+v));if(!r.ok)throw Error('rede');d=new Uint8Array(await r.arrayBuffer());
   versao=Array.prototype.map.call(new Uint8Array(await crypto.subtle.digest('SHA-256',d)).subarray(0,5),function(x){return(x+256).toString(16).slice(1)}).join('');if(versao===v)break}
  return dados=d}
@@ -51,10 +53,13 @@ async function abre(cod){
  var d;try{d=await baixa()}catch(e){pede('Não consegui baixar o modelo. Confira a internet e toque em Abrir.',true);$('c').value=cod;return}
  var z;try{var k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(cod),'PBKDF2',false,['deriveKey']),
   k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:600000},k0,{name:'AES-GCM',length:256},false,['decrypt']);
-  z=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28)))}catch(e){pede('Este código não abre a página. Confira as letras e os números.',true);$('c').focus();return}
+  z=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28)))}catch(e){if(guardado()===cod)guarda('');pede('Este código não abre a página. Confira as letras e os números.',true);$('c').focus();return}
+ guarda(cod);
  var b=typeof DecompressionStream==='function'?new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()):infla(z),h=new TextDecoder().decode(b);
  history.replaceState(null,'','#'+cod.replace(/(.{4})(?=.)/g,'$1-'));document.open();document.write(h);document.write('<script>('+vigia+')("'+versao+'")<\/script>');document.close()}
-function comeca(){var s='';try{s=limpa(decodeURIComponent(location.hash.slice(1)))}catch(e){}if(s)abre(s);else pede('Para ver o modelo, escreva o código.')}
+function comeca(){var s='';try{s=limpa(decodeURIComponent(location.hash.slice(1)))}catch(e){}if(!s)s=guardado();if(s)abre(s);else pede('Falta o código neste link. Abra pelo link completo, ou cole aqui o link completo ou só o código.')}
+/* colar o link completo já abre */
+$('c').addEventListener('paste',function(){setTimeout(function(){var s=limpa($('c').value);if(s.length===16)abre(s)},0)});
 $('f').onsubmit=function(e){e.preventDefault();var s=limpa($('c').value);if(s)abre(s);else pede('Escreva o código que veio junto com o link.',true)};
 addEventListener('hashchange',comeca);comeca()
 })()</script></body></html>
